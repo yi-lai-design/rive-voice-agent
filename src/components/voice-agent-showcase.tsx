@@ -7,6 +7,7 @@ import { Orb, type AgentState } from "@/components/elevenlabs-ui/orb";
 import { ConversationBar } from "@/components/elevenlabs-ui/conversation-bar";
 import { LiveWaveform } from "@/components/elevenlabs-ui/live-waveform";
 import { ShimmeringText } from "@/components/elevenlabs-ui/shimmering-text";
+import { RivePlaceholder } from "@/components/rive-placeholder";
 
 const RiveCanvas = dynamic(
   () => import("@/components/rive-canvas").then((m) => ({ default: m.RiveCanvas })),
@@ -14,7 +15,7 @@ const RiveCanvas = dynamic(
 );
 
 const AGENT_ID = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID ?? "";
-const RIVE_SRC = process.env.NEXT_PUBLIC_RIVE_FILE_URL ?? "/rive/demo.riv";
+const RIVE_SRC = process.env.NEXT_PUBLIC_RIVE_FILE_URL ?? "";
 
 interface Message {
   role: "user" | "assistant";
@@ -83,7 +84,11 @@ function AgentCore() {
 
       {/* Rive canvas — fills remaining space */}
       <div className="relative flex-1 overflow-hidden">
-        <RiveCanvas src={RIVE_SRC} className="h-full w-full" />
+        {RIVE_SRC ? (
+          <RiveCanvas src={RIVE_SRC} className="h-full w-full" />
+        ) : (
+          <RivePlaceholder />
+        )}
 
         {/* Overlay: status badge */}
         {(isConnected || isConnecting) && (
@@ -177,13 +182,15 @@ function AgentCore() {
           {AGENT_ID ? (
             <ConversationBar agentId={AGENT_ID} className="w-full px-0" />
           ) : (
-            <div className="rounded-lg border border-dashed border-border/50 p-3 text-center text-xs text-muted-foreground">
-              Add{" "}
-              <code className="rounded bg-muted px-1 font-mono text-[11px]">
-                NEXT_PUBLIC_ELEVENLABS_AGENT_ID
-              </code>{" "}
-              to <code className="rounded bg-muted px-1 font-mono text-[11px]">.env.local</code> to
-              enable voice
+            <div className="flex w-full items-center justify-between rounded-xl border border-border/30 bg-muted/30 px-4 py-3">
+              <span className="text-xs text-muted-foreground/60">Voice agent</span>
+              <button
+                disabled
+                className="flex items-center gap-2 rounded-full bg-muted/50 px-4 py-1.5 text-xs text-muted-foreground/50 cursor-not-allowed"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
+                Not connected
+              </button>
             </div>
           )}
         </div>
